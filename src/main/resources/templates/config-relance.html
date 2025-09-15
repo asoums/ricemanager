@@ -1,0 +1,48 @@
+<div th:fragment="content">
+    <form th:action="@{/config}" method="post">
+        <!-- Champ jours avant relance -->
+        <div class="mb-3">
+            <label for="jours" class="form-label">Nombre de jours avant relance</label>
+            <input type="number" id="jours" name="jours" class="form-control"
+                   th:value="${joursAvantRelance}" required>
+        </div>
+
+        <!-- Champ emails de diffusion -->
+        <div class="mb-3">
+            <label for="emailsDiffusion" class="form-label">Emails de diffusion (séparés par ";")</label>
+            <textarea id="emailsDiffusion" name="emailsDiffusion" rows="3" class="form-control"
+                      placeholder="ex: commercial1@exemple.com;commercial2@exemple.com"
+                      th:text="${emailsDiffusion}"></textarea>
+            <div class="form-text">Séparez les adresses email par un point-virgule <code>;</code></div>
+            <div id="emailError" class="text-danger mt-1" style="display:none;">
+                Le format des adresses email est incorrect. Utilisez : mail1@exemple.com;mail2@exemple.com
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Enregistrer</button>
+    </form>
+
+    <script>
+        document.getElementById("emailsDiffusion").addEventListener("blur", function () {
+            let input = this.value.trim();
+            let errorDiv = document.getElementById("emailError");
+
+            if (input === "") {
+                errorDiv.style.display = "none"; // champ vide accepté
+                return;
+            }
+
+            // Regex pour valider une liste d’emails séparés par des ;
+            let emailRegex = /^([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})(;[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})*$/;
+
+            if (!emailRegex.test(input)) {
+                errorDiv.style.display = "block";
+                this.classList.add("is-invalid");
+            } else {
+                errorDiv.style.display = "none";
+                this.classList.remove("is-invalid");
+            }
+        });
+    </script>
+</div>
+

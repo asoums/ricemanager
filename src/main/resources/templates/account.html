@@ -1,0 +1,60 @@
+
+<div th:fragment="content">
+
+    <h2 class="mb-3">Mon compte</h2>
+
+    <!-- Infos utilisateur -->
+    <div class="card mb-4">
+        <div class="card-header">Informations personnelles</div>
+        <div class="card-body">
+            <p><strong>Nom d'utilisateur :</strong> <span th:text="${utilisateur.username}"></span></p>
+            <p><strong>Nom :</strong> <span th:text="${utilisateur.nom}"></span></p>
+            <p><strong>Email :</strong> <span th:text="${utilisateur.email}"></span></p>
+            <p><strong>Rôle :</strong>
+                <span class="badge bg-primary" th:if="${#strings.equalsIgnoreCase(utilisateur.role,'ADMIN')}">COMMERCIAL</span>
+
+                <span class="badge bg-success" th:if="${#strings.equalsIgnoreCase(utilisateur.role,'COMMERCIAL')}">VENTE</span>
+
+                <span class="badge bg-secondary" th:unless="${#strings.equalsIgnoreCase(utilisateur.role,'ADMIN') or #strings.equalsIgnoreCase(utilisateur.role,'COMMERCIAL')}"
+                      th:text="${utilisateur.role}">
+                </span>
+
+            </p>
+        </div>
+    </div>
+
+    <!-- Formulaire changement mot de passe -->
+    <div class="card mb-4">
+        <div class="card-header">Changer mon mot de passe</div>
+        <div class="card-body">
+            <form th:action="@{/change-password}" method="post">
+                <div class="mb-3">
+                    <label for="oldPassword" class="form-label">Mot de passe actuel</label>
+                    <input type="password" class="form-control" id="oldPassword" name="oldPassword" required>
+                </div>
+                <div class="mb-3">
+                    <label for="newPassword" class="form-label">Nouveau mot de passe</label>
+                    <input type="password" class="form-control" id="newPassword" name="newPassword" required>
+                </div>
+                <div class="mb-3">
+                    <label for="confirmPassword" class="form-label">Confirmer le nouveau mot de passe</label>
+                    <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" required>
+                </div>
+                <button type="submit" class="btn btn-success">Mettre à jour</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Section spécifique rôle supérieur -->
+    <div class="card" th:if="${utilisateur.role == 'MANAGER'}">
+        <div class="card-header">Section manager</div>
+        <div class="card-body">
+            <p>En tant que supérieur hiérarchique, vous pouvez :</p>
+            <ul>
+                <li>Consulter les performances des commerciaux</li>
+                <li>Valider ou refuser les relances</li>
+                <li>Gérer les utilisateurs</li>
+            </ul>
+        </div>
+    </div>
+</div>

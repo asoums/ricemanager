@@ -1,0 +1,484 @@
+<div th:fragment="content">
+  <style>
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+
+      body * {
+        visibility: hidden;
+      }
+
+      #receiptPrintArea, #receiptPrintArea * {
+        visibility: visible;
+      }
+
+      #receiptPrintArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+      }
+    }
+  </style>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h1 class="h3">Liste des ventes</h1>
+        <p class="text-muted">Suivi des ventes effectuées</p>
+      </div>
+      <button class="btn btn-outline-dark btn-new-vente" data-bs-toggle="modal" data-bs-target="#venteModal">
+        <i class="bi bi-plus-circle me-2"></i> Nouvelle vente
+      </button>
+    </div>
+
+    <!-- Tableau des ventes -->
+  <div class="card p-3 mb-4">
+    <div class="row g-2">
+      <div class="table-responsive">
+        <table class="table table-hover" id="table">
+          <thead class="table-light">
+            <tr>
+              <th>Date de vente</th>
+              <th>Numero</th>
+              <th>Client</th>
+              <th>Produits</th>
+              <th>Montant total</th>
+              <th>Commercial</th>
+              <th>Date de relance</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+        <tbody>
+        <tr th:each="vente : ${ventes}">
+          <td th:text="${vente.dateVente}">01/01/2025</td>
+          <td th:text="${'#'+vente.numVente}">01/01/2025</td>
+          <td th:text="${vente.client?.nom} ?: 'Aucun'">Client</td>
+          <td>
+            <ul class="mb-0">
+              <li th:each="ligne : ${vente.lignes}">
+                <span th:text="${ligne.produit.nom}"></span> :
+                <span th:text="${ligne.quantite}"></span> ×
+                <span th:text="${#numbers.formatDecimal(ligne.produit.prixParKg, 1, 'POINT', 2, 'POINT')}"></span> FCFA
+                = <strong th:text="${#numbers.formatDecimal(ligne.produit.prixParKg * ligne.quantite, 1, 'POINT', 2, 'POINT')} + ' FCFA'"></strong>
+              </li>
+            </ul>
+          </td>
+          <td th:text="${#numbers.formatDecimal(vente.montantTotal, 1, 'POINT', 2, 'POINT')} + ' FCFA'">0 FCFA</td>
+          <td th:text="${vente.commercial?.nom} ?: 'Non assigné'">Commercial</td>
+          <td th:text="${vente.dateRelance}">01/01/2025</td>
+          <td>
+            <div class="btn-group btn-group-sm" role="group">
+              <a th:href="@{/ventes/delete/{id}(id=${vente.id})}" class="btn btn-outline-danger" onclick="return confirm('Confirmer la suppression ?')" title="Supprimer"><i class="bi bi-trash"></i></a>
+              <button title="Recu" class="btn btn-outline-secondary btn-sm btn-view-vente"
+                      th:attr="onclick=|showReceipt('${vente.id}')|">
+                <i class="bi bi-receipt"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+        </tbody>
+          <tfoot class="table-light">
+            <tr>
+              <th>Date de vente</th>
+              <th>Numero</th>
+              <th>Client</th>
+              <th>Produits</th>
+              <th>Montant total</th>
+              <th>Commercial</th>
+              <th>Date de relance</th>
+              <th>Action</th>
+            </tr>
+          </tfoot>
+      </table>
+    </div>
+    </div>
+  </div>
+
+
+
+  <!-- Modal Vente -->
+  <div class="modal fade" id="venteModal" tabindex="-1" aria-labelledby="venteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <form th:action="@{/ventes/save}" th:object="${vente}" autocomplete="off" method="post">
+          <input type="hidden" th:field="*{id}"/>
+
+          <div class="modal-header">
+            <h5 class="modal-title" id="venteModalLabel">Nouvelle Vente</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+          </div>
+
+          <div class="modal-body">
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label class="form-label">Date de vente <span class="text-danger">*</span></label>
+                <input type="date" id="dateVente" autocomplete="off" class="form-control" th:field="*{dateVente}" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Date de relance </label>
+                <input type="date" id="dateRelance" autocomplete="off" class="form-control" th:field="*{dateRelance}"/>
+              </div>
+            </div>
+            <div class="row">
+              <!-- Client -->
+              <div class="col-md-6">
+                <div class="row">
+                  <div class="col-md-10">
+                    <label class="form-label">Client <span class="text-danger">*</span></label>
+
+                    <!-- ComboBox -->
+                    <div class="dropdown w-100">
+                      <input
+                              type="text"
+                              id="clientInput"
+                              class="form-control form-select dropdown-toggle"
+                              placeholder="-- Sélectionner un client --"
+                              data-bs-toggle="dropdown"
+                              aria-expanded="false"
+                              autocomplete="off"
+                              onkeyup="filterClients(event)"
+                      >
+                      <ul class="dropdown-menu w-100" id="clientList">
+                        <li>
+                          <a class="dropdown-item text-muted" href="#" onclick="selectClient('', '-- Sélectionner un client --')">
+                            -- Sélectionner un client --
+                          </a>
+                        </li>
+                        <li th:each="client : ${clients}">
+                          <a class="dropdown-item" href="#"
+                             th:attr="data-id=${client.id}"
+                             th:text="${client.nom+' - '+client.adresse}"
+                             onclick="selectClient(this.dataset.id, this.innerText)">
+                          </a>
+                        </li>
+                      </ul>
+                    </div>
+
+                    <!-- Champ caché pour binder l'ID client -->
+                    <input type="hidden" id="clientHidden" autocomplete="off" th:field="*{client.id}" />
+
+                  </div>
+                  <div class="col-md-2 d-flex align-items-end">
+                    <a class="btn btn-outline-secondary" th:href="@{/clients(modale='ouvrir')}" title="Ajouter un client">
+                      <i class="bi bi-plus-circle"></i>
+                    </a>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Contact </label>
+                <input type="text" autocomplete="off" class="form-control" th:field="*{contact}" />
+              </div>
+            </div>
+            <hr>
+            <!-- Lignes Produits dynamiques -->
+            <div id="lignes-produits">
+              <div class="row ligne-produit mb-3">
+                <div class="col-md-8">
+                  <label class="form-label">Produit</label>
+                  <select class="form-select" name="lignes[0].produit.id" required>
+                    <option value="">-- Sélectionner un produit --</option>
+                    <option th:each="produit : ${produits}"
+                            th:value="${produit.id}"
+                            th:text="${produit.nom}">
+                    </option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">Quantité</label>
+                  <input type="number" autocomplete="off" min="1" class="form-control" name="lignes[0].quantite" required>
+                </div>
+                <div class="col-md-1 d-flex align-items-end">
+                  <button type="button" class="btn btn-danger btn-sm remove-ligne">X</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-end">
+              <button type="button" class="btn btn-outline-primary btn-sm" id="add-ligne">+ Ajouter un produit</button>
+            </div>
+
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-danger" data-bs-dismiss="modal">Annuler</button>
+            <button type="submit" class="btn btn-success">Enregistrer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Recu -->
+  <div class="modal fade" id="receiptModal" tabindex="-1" aria-labelledby="receiptLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content" id="receiptPrintArea">
+        <div class="modal-header border-0">
+          <div class="d-flex align-items-center gap-3">
+            <img th:src="@{/images/logo.png}" alt="Logo" style="height:42px;">
+            <div>
+              <h5 class="modal-title fw-bold mb-0" id="receiptLabel">Reçu de vente</h5>
+              <small class="text-muted">Riz Nanan</small>
+            </div>
+          </div>
+          <!-- Boutons actions -->
+          <div class="d-flex gap-2 no-print"> <!-- ajout de la classe no-print -->
+            <button type="button" class="btn btn-light btn-sm" id="btn-print">
+              <i class="bi bi-printer"></i> Imprimer
+            </button>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+          </div>
+        </div>
+
+        <div class="modal-body pt-0">
+          <!-- En-tête infos -->
+          <div class="row g-3 mb-3 small">
+            <div class="col-md-6">
+              <div class="p-3 rounded-3 border">
+                <div class="fw-semibold mb-1">Client</div>
+                <div id="r-client-nom">—</div>
+                <div class="text-muted" id="r-client-contact">—</div>
+                <div class="text-muted" id="r-client-adresse">—</div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="p-3 rounded-3 border">
+                <div class="d-flex justify-content-between">
+                  <span class="fw-semibold">N° Vente</span>
+                  <span id="r-num">—</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                  <span class="fw-semibold">Date</span>
+                  <span id="r-date">—</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                  <span class="fw-semibold">Commercial</span>
+                  <span id="r-commercial">—</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                  <span class="fw-semibold">Relance prévue</span>
+                  <span id="r-relance">—</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lignes -->
+          <div class="table-responsive">
+            <table class="table table-sm align-middle">
+              <thead class="table-light">
+              <tr>
+                <th>Produit</th>
+                <th class="text-end">Qté</th>
+                <th class="text-end">PU (FCFA)</th>
+                <th class="text-end">Montant (FCFA)</th>
+              </tr>
+              </thead>
+              <tbody id="r-lignes">
+              <!-- lignes dynamiques -->
+              </tbody>
+              <tfoot>
+              <tr>
+                <th colspan="3" class="text-end">Sous-total</th>
+                <th class="text-end" id="r-sous-total">0</th>
+              </tr>
+              <tr class="table-light">
+                <th colspan="3" class="text-end">Total</th>
+                <th class="text-end fs-5" id="r-total">0</th>
+              </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <!-- Notes -->
+          <div class="mt-3 small" id="r-notes-wrap" style="display:none;">
+            <div class="fw-semibold mb-1">Notes</div>
+            <div id="r-notes" class="text-muted"></div>
+          </div>
+
+          <!-- Pied -->
+          <div class="text-center mt-4 small text-muted">
+            Merci pour votre confiance - @MAPRODIS
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      const receiptModal = new bootstrap.Modal(document.getElementById('receiptModal'));
+      const btnPrint = document.getElementById('btn-print');
+
+      // Fonction pour afficher le reçu
+      window.showReceipt = function(venteId) {
+        fetch(`/nanan/ventes/api/${venteId}`)
+                .then(res => res.json())
+                .then(data => {
+                  // En-tête
+                  console.log(data);
+                  document.getElementById('r-client-nom').textContent = data.client.nom || '—';
+                  document.getElementById('r-client-contact').textContent = data.client.telephone || '—';
+                  document.getElementById('r-client-adresse').textContent = data.client.adresse || '—';
+                  document.getElementById('r-num').textContent = "#"+data.numVente || '—';
+                  document.getElementById('r-date').textContent = data.dateVente || '—';
+                  document.getElementById('r-commercial').textContent = data.commercial?.nom || '—';
+                  document.getElementById('r-relance').textContent = data.dateRelance || '—';
+
+                  // Lignes
+                  const lignesContainer = document.getElementById('r-lignes');
+                  lignesContainer.innerHTML = '';
+                  let sousTotal = 0;
+                  data.lignes.forEach(l => {
+                    const montant = l.quantite * l.produit.prixParKg;
+                    sousTotal += montant;
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${l.produit.nom}</td>
+                        <td class="text-end">${l.quantite}</td>
+                        <td class="text-end">${l.produit.prixParKg.toLocaleString()}</td>
+                        <td class="text-end">${montant.toLocaleString()}</td>
+                    `;
+                    lignesContainer.appendChild(tr);
+                  });
+
+                  const taxes = 0;
+                  document.getElementById('r-sous-total').textContent = sousTotal.toLocaleString();
+                  document.getElementById('r-total').textContent = (sousTotal + taxes).toLocaleString();
+
+                  // Notes
+                  if (data.notes) {
+                    document.getElementById('r-notes-wrap').style.display = 'block';
+                    document.getElementById('r-notes').textContent = data.notes;
+                  } else {
+                    document.getElementById('r-notes-wrap').style.display = 'none';
+                  }
+
+                  // Afficher la modal
+                  receiptModal.show();
+                })
+                .catch(err => console.error('Erreur chargement reçu:', err));
+      };
+
+      // Impression
+      btnPrint.addEventListener('click', function() {
+        window.print();
+      });
+
+      //date de vente
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById("dateVente").setAttribute("max", today);
+
+      //date de relance
+      document.getElementById("dateRelance").setAttribute("min", today);
+    });
+  </script>
+
+
+
+
+
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      let ligneIndex = 1;
+      const container = document.getElementById("lignes-produits");
+      const addBtn = document.getElementById("add-ligne");
+
+      addBtn.addEventListener("click", function () {
+        const newRow = document.createElement("div");
+        newRow.classList.add("row", "ligne-produit", "mb-3");
+        newRow.innerHTML = `
+      <div class="col-md-8">
+        <select class="form-select" name="lignes[${ligneIndex}].produit.id" required>
+          <option value="">-- Sélectionner un produit --</option>
+          ${document.querySelector("select[name='lignes[0].produit.id']").innerHTML}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <input type="number" min="1" class="form-control" placeholder="quantite" name="lignes[${ligneIndex}].quantite" required>
+      </div>
+      <div class="col-md-1 d-flex align-items-end">
+        <button type="button" class="btn btn-danger btn-sm remove-ligne">X</button>
+      </div>
+    `;
+        container.appendChild(newRow);
+        ligneIndex++;
+      });
+
+      // suppression dynamique
+      container.addEventListener("click", function (e) {
+        if (e.target.classList.contains("remove-ligne")) {
+          e.target.closest(".ligne-produit").remove();
+        }
+      });
+    });
+  </script>
+
+  <script>
+    let currentClientIndex = -1;
+
+    function filterClients(event) {
+      const input = document.getElementById("clientInput");
+      const filter = input.value.toLowerCase();
+      const items = document.querySelectorAll("#clientList li");
+      const dropdown = new bootstrap.Dropdown(input);
+
+      // Filtrage
+      items.forEach((li) => {
+        const a = li.querySelector("a");
+        if (!a) return;
+        const text = a.textContent.toLowerCase();
+        li.style.display = text.includes(filter) ? "" : "none";
+        a.classList.remove("active"); // reset surbrillance
+      });
+
+      currentClientIndex = -1;
+      dropdown.show();
+
+      // Navigation clavier
+      if (event.key === "ArrowDown") {
+        moveClientSelection(1);
+        event.preventDefault();
+      } else if (event.key === "ArrowUp") {
+        moveClientSelection(-1);
+        event.preventDefault();
+      } else if (event.key === "Enter") {
+        const visible = getVisibleClients();
+        if (visible[currentClientIndex]) {
+          visible[currentClientIndex].querySelector("a").click();
+        }
+        event.preventDefault();
+      }
+    }
+
+    function getVisibleClients() {
+      return Array.from(document.querySelectorAll("#clientList li"))
+              .filter(li => li.style.display !== "none");
+    }
+
+    function moveClientSelection(step) {
+      const visible = getVisibleClients();
+      if (visible.length === 0) return;
+
+      visible.forEach(li => li.querySelector("a").classList.remove("active"));
+      currentClientIndex += step;
+      if (currentClientIndex < 0) currentClientIndex = visible.length - 1;
+      if (currentClientIndex >= visible.length) currentClientIndex = 0;
+
+      const a = visible[currentClientIndex].querySelector("a");
+      a.classList.add("active");
+      a.scrollIntoView({ block: "nearest" });
+    }
+
+    function selectClient(id, name) {
+      document.getElementById("clientInput").value = name;
+      document.getElementById("clientHidden").value = id;
+
+      const dropdown = bootstrap.Dropdown.getInstance(document.getElementById("clientInput"));
+      dropdown.hide();
+    }
+  </script>
+
+
+</div>

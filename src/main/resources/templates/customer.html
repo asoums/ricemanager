@@ -1,0 +1,117 @@
+<div th:fragment="content">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h2 class="fw-bold">Clients</h2>
+      <p class="text-muted">Gérez vos relations clients</p>
+    </div>
+    <button class="btn btn-outline-dark" data-bs-toggle="modal" data-bs-target="#clientModal">
+      <i class="bi bi-plus-circle me-2"></i></i> Ajouter un client
+    </button>
+  </div>
+
+  <div class="card p-3 mb-4">
+    <div class="row g-2">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle" id="table">
+          <thead class="table-light">
+          <tr>
+            <th>Nom</th>
+            <th>Contact</th>
+            <th>Commercial</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr th:each="client : ${clients}" th:data-status="${client.statut}">
+            <td>
+              <div th:text="${client.nom}"></div>
+              <div class="text-muted small" th:text="${client.adresse}"></div>
+            </td>
+            <td>
+              <div th:text="${client.telephone}"></div>
+              <div class="text-muted small" th:if="${client.email}" th:text="${client.email}"></div>
+            <td th:text="${client.commercialAttribue?.nom} ?: 'Non assigné'">Non assigné</td>
+            <td>
+              <span
+                      th:class="${#strings.equalsIgnoreCase(client.statut, 'ACTIF') ? 'badge bg-success' : 'badge bg-danger'}"
+                      th:text="${client.statut}">
+              </span>
+            </td>
+            <td>
+              <div class="btn-group btn-group-sm" role="group">
+                <a href="#" class="btn btn-outline-secondary btn-edit-client"  th:attr="data-id=${client.id}" title="Voir"><i class="bi bi-eye"></i></a>
+                <a th:href="@{'/clients/delete/' + ${client.id}}" class="btn btn-outline-danger" onclick="return confirm('Confirmer la suppression ?')" title="Supprimer"><i class="bi bi-trash"></i></a>
+              </div>
+            </td>
+          </tr>
+          </tbody>
+          <tfoot class="table-light">
+          <tr>
+            <th>Nom</th>
+            <th>Contact</th>
+            <th>Commercial</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+<div th:replace="customer-modal :: modal"></div>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      let clientModal = new bootstrap.Modal(document.getElementById("clientModal"));
+      let modalElement = document.getElementById("clientModal");
+      let form = modalElement.querySelector("form");
+
+      let params = new URLSearchParams(window.location.search);
+      if (params.get('modale') === 'ouvrir') {
+        form.reset();
+        form.querySelector('[name="id"]').disabled = true;
+        clientModal.show();
+      }
+
+
+
+      // Édition
+      document.querySelectorAll(".btn-edit-client").forEach(button => {
+        button.addEventListener("click", function () {
+          const clientId = this.dataset.id;
+          form.querySelector('[name="id"]').disabled = false;
+
+          fetch(`/nanan/clients/api/edit/${clientId}`)
+                  .then(response => response.json())
+                  .then(data => {
+                    /*for (let key in data) {
+                      let field = form.querySelector(`[name="${key}"]`);
+                      if (field) field.value = data[key] || '';
+                    }*/
+                    //console.log(data);
+
+                    form.querySelector('[name="id"]').value = data.id || '';
+                    form.querySelector('[name="nom"]').value = data.nom || '';
+                    form.querySelector('[name="email"]').value = data.email || '';
+                    form.querySelector('[name="telephone"]').value = data.telephone || '';
+                    form.querySelector('[name="statut"]').value = data.statut || '';
+                    form.querySelector('[name="adresse"]').value = data.adresse || '';
+
+                    let field = form.querySelector('[name="commercialAttribue"]');
+                    if (field) field.value = data.commercialAttribue?.id || '';
+                    clientModal.show();
+                  })
+                  .catch(error => console.error("Erreur lors du chargement du client :", error));
+        });
+      });
+
+      // Création
+      document.getElementById("btn-new-client").addEventListener("click", function () {
+        form.reset();
+        form.querySelector('[name="id"]').disabled = true;
+      });
+
+    });
+  </script>
+</div>

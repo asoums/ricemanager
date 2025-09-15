@@ -1,0 +1,48 @@
+<!-- fragments/revenue-chart.html -->
+<div class="bg-white rounded shadow-sm p-4 mb-4">
+  <h3 class="h5 mb-4 text-dark">Chiffre d'affaires mensuel</h3>
+  <canvas id="revenueChart" height="300"></canvas>
+</div>
+
+<script th:inline="javascript">
+  /*<![CDATA[*/
+  const ctx = document.getElementById('revenueChart').getContext('2d');
+
+  const data = {
+    labels: /*[[${months}]]*/ ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin'],
+    datasets: [{
+      label: 'Revenu en FCFA',
+      data: /*[[${revenues}]]*/ [4000, 3000, 5000, 4500, 6000, 5500],
+      backgroundColor: '#3B82F6',
+      borderRadius: 4,
+      borderSkipped: false
+    }]
+  };
+
+  const config = {
+    type: 'bar',
+    data: data,
+    options: {
+      scales: {
+        y: {
+          beginAtZero: true
+        }
+      },
+      plugins: {
+        tooltip: {
+          callbacks: {
+            label: function(context) {
+              return context.parsed.y + ' FCFA';
+            }
+          }
+        }
+      },
+      responsive: true,
+      maintainAspectRatio: false,
+    }
+  };
+
+  new Chart(ctx, config);
+  /*]]>*/
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>

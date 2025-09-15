@@ -1,0 +1,73 @@
+<div th:fragment="modal">
+  <!-- Modal d’ajout/édition/vue client -->
+  <div class="modal fade" id="clientModal" tabindex="-1" aria-labelledby="clientModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <form th:action="@{/clients/save}" method="post" autocomplete="off" th:object="${client}">
+          <div class="modal-header">
+            <h5 class="modal-title" id="clientModalLabel">Client</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" th:field="*{id}" />
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="nom" class="form-label">Nom <span class="text-danger">*</span></label>
+                <input type="text" id="nom" autocomplete="off" class="form-control" th:field="*{nom}" required />
+                <div class="text-danger" th:if="${#fields.hasErrors('nom')}" th:errors="*{nom}"></div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="email" class="form-label">Email</label>
+                <input type="email" autocomplete="off" id="email" class="form-control" th:field="*{email}" />
+                <div class="text-danger" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="telephone" class="form-label">Téléphone <span class="text-danger">*</span></label>
+                <input type="text" autocomplete="off" id="telephone" class="form-control" th:field="*{telephone}" required />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Commercial attribué </label>
+                <select class="form-select" th:field="*{commercialAttribue}">
+                  <option value="">-- Sélectionner --</option>
+                  <option th:each="user : ${commercials}" th:value="${user.id}" th:text="${user.nom}"></option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Statut <span class="text-danger">*</span></label>
+                <select class="form-select" th:field="*{statut}" required>
+                  <option value="ACTIF" th:selected="${statut == 'ACTIF'}">Actif</option>
+                  <option value="INACTIF" th:selected="${statut == 'INACTIF'}">Inactif</option>
+                </select>
+                <div class="text-danger" th:if="${#fields.hasErrors('statut')}" th:errors="*{statut}"></div>
+              </div>
+
+              <div class="col-md-12">
+                <label for="adresse" class="form-label">Adresse</label>
+                <textarea autocomplete="off" id="adresse" class="form-control" rows="3" th:field="*{adresse}"></textarea>
+              </div>
+              <!--div class="col-md-6">
+                <label class="form-label">Montant total achats</label>
+                <input type="number" step="0.01" class="form-control" th:field="*{montantTotalAchats}" />
+              </div-->
+
+              <!--div class="col-md-6">
+                <label class="form-label">Date dernier achat</label>
+                <input type="date" class="form-control" th:field="*{dateDernierAchat}" />
+              </div-->
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-danger" data-bs-dismiss="modal">Annuler</button>
+            <button type="submit" id="save" class="btn btn-success">Enregistrer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

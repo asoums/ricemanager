@@ -1,0 +1,25 @@
+<!-- fragments/stats-card.html -->
+<div class="stats-card border rounded bg-white shadow-sm p-4 mb-4">
+  <div class="d-flex justify-content-between align-items-center">
+    <div>
+      <p class="text-muted small mb-1" th:text="${title}">Titre</p>
+      <h4 class="fw-bold mb-0" th:text="${value}">123</h4>
+    </div>
+    <div th:class="'p-3 rounded-circle ' + ${colorClass}">
+      <i th:class="${iconClass} + ' fs-4'"></i>
+    </div>
+  </div>
+  <div class="d-flex align-items-center mt-3">
+    <i th:class="${isPositive} ? 'bi bi-graph-up text-success me-2' : 'bi bi-graph-down text-danger me-2'"></i>
+    <span th:class="'fw-medium ' + (${isPositive} ? 'text-success' : 'text-danger')" th:text="${change}">+5%</span>
+    <span class="text-muted ms-1 small">depuis le mois dernier</span>
+  </div>
+</div>
+
+<style>
+  .stats-card:hover {
+    box-shadow: 0 0 0.75rem rgba(0, 0, 0, 0.05);
+    transition: box-shadow 0.3s ease;
+  }
+
+</style>

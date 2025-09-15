@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <title th:text="${pageTitle} ?: 'MAPRODIS'">Riz Nanan</title>
+  <link rel="stylesheet" type="text/css" th:href="@{/css/bootstrap.min.css}"/>
+  <link rel="stylesheet" type="text/css" th:href="@{/css/font-awesome.css}"/>
+  <link rel="stylesheet" type="text/css" th:href="@{/css/styles.css}"/>
+
+  <link rel="stylesheet" type="text/css" th:href="@{/css/jquery.dataTables.min.css}"/>
+  <link rel="stylesheet" type="text/css" th:href="@{/css/buttons.dataTables.min.css}"/>
+  <link rel="stylesheet" type="text/css" th:href="@{/css/dataTables.min.css}"/>
+
+  <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+  <link rel="icon" th:href="@{/images/logo.png}" type="image/png">
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+  <style>
+
+    @media (min-width: 992px) {
+      #sidebar {
+        position: static !important;
+        transform: none !important;
+        visibility: visible !important;
+        display: block !important;
+        width: 250px;
+        height: 100%;
+        border-right: 1px solid #dee2e6;
+      }
+
+      body .offcanvas-backdrop {
+        display: none !important;
+      }
+
+      #sidebar-toggle {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-light">
+
+<div class="d-flex h-100">
+  <div style="height: 100vh; position: fixed;  top: 0; left: 0;"  th:replace="~{sidebar :: sidebar}"></div>
+
+  <div class="flex-grow-1 d-flex flex-column">
+    <div class="fixed-top" th:replace="~{header :: header}"></div>
+
+    <main class="flex-grow-1 overflow-auto p-4">
+      <div id="layout-content" th:replace="~{${view} :: content}"></div>
+    </main>
+  </div>
+</div>
+
+<div class="toast-container position-fixed top-0 start-50 translate-middle-x p-3" style="z-index: 1055;">
+  <div id="liveToast" class="toast align-items-center text-white border-0" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body" id="toastMessage">
+        <span th:text="${toastMessage}">Message ici</span>
+      </div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Fermer"></button>
+    </div>
+  </div>
+</div>
+
+
+<script th:inline="javascript">
+
+  document.addEventListener('DOMContentLoaded', function () {
+
+    let toastType = [[${toastType}]]; // "success" ou "error"
+    let toastMessage = [[${toastMessage}]];
+
+    if (toastMessage && toastMessage !== '') {
+      let toastEl = document.getElementById('liveToast');
+
+      toastEl.classList.remove('bg-success', 'bg-danger');
+      if (toastType === 'success') {
+        toastEl.classList.add('bg-success');
+      } else {
+        toastEl.classList.add('bg-danger');
+      }
+
+      const toast = new bootstrap.Toast(toastEl, { delay: 2000 });
+      //const bsToast = new bootstrap.Toast(toastElement, { delay: toastDuration });
+      toast.show();
+    }
+  });
+</script>
+
+<script>
+
+  document.addEventListener("DOMContentLoaded", function () {
+
+    const sidebar = document.getElementById('sidebar');
+    const layoutContent = document.getElementById('layout-content');
+    const bsOffcanvas = bootstrap.Offcanvas.getOrCreateInstance(sidebar);
+
+    layoutContent.addEventListener('click', function () {
+      if (window.innerWidth < 992 && sidebar.classList.contains('show')) {
+        bsOffcanvas.hide();
+      }
+    });
+
+    const currentLocation = window.location.pathname;
+    const menuItems = document.querySelectorAll(".navbar-nav .nav-link");
+
+    menuItems.forEach(link => {
+      if (link.getAttribute("href") === currentLocation) {
+        link.classList.add("active");
+      } else {
+        link.classList.remove("active");
+      }
+    });
+  });
+</script>
+
+
+<!--div aria-live="polite" aria-atomic="true" class="position-relative">
+  <div class="toast-container position-fixed top-0 start-50 translate-middle-x p-3" style="z-index: 1055">
+    <div class="toast align-items-center text-white border-0"
+         th:classappend="${toastType == 'success'} ? ' bg-success' : ' bg-danger'"
+         role="alert" th:if="${toastMessage}" id="toastMessage">
+      <div class="d-flex">
+        <div class="toast-body">
+          <span th:text="${toastMessage}">Message ici</span>
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+      </div>
+    </div>
+  </div>
+</div-->
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<script type="text/javascript" th:src="@{/js/bootstrap.min.js}"></script>
+<script type="text/javascript" th:src="@{/js/bootstrap.bundle.js}"></script>
+<script type="text/javascript" th:src="@{/js/jquery.js}"></script>
+<script type="text/javascript" th:src="@{/js/popper.min.js}"></script>
+<script type="text/javascript" th:src="@{/js/script.js}"></script>
+<script type="text/javascript" th:src="@{/js/Chart.js}"></script>
+
+<script type="text/javascript" th:src="@{/js/jquery.dataTables.min.js}"></script>
+<script type="text/javascript" th:src="@{/js/dataTables.buttons.min.js}"></script>
+<script type="text/javascript" th:src="@{/js/jszip.min.js}"></script>
+<script type="text/javascript" th:src="@{/js/pdfmake.min.js}"></script>
+<script type="text/javascript" th:src="@{/js/vfs_fonts.js}"></script>
+<script type="text/javascript" th:src="@{/js/buttons.html5.min.js}"></script>
+<script type="text/javascript" th:src="@{/js/buttons.print.min.js}"></script>
+<script type="text/javascript" th:src="@{/js/jquery.mark.min.js}"></script>
+<script type="text/javascript" th:src="@{/js/datatables.mark.js}"></script>
+<script type="text/javascript" th:src="@{/js/buttons.colVis.min.js}"></script>
+</body>
+</html>

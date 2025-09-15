@@ -1,0 +1,81 @@
+<header th:fragment="header" class="bg-white shadow-sm border-bottom px-4 py-3">
+    <div class="d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center">
+            <button
+                    id="sidebar-toggle"
+                    class="btn d-block me-2"
+                    type="button"
+                    data-bs-toggle="offcanvas"
+                    data-bs-target="#sidebar"
+                    aria-controls="sidebar"
+            >
+                <i class="bi bi-list"></i>
+            </button>
+            <!--h2 class="h5 mb-0 text-dark">RiceManager</h2-->
+        </div>
+
+        <div class="dropdown">
+            <a class="d-flex align-items-center gap-2 text-decoration-none dropdown-toggle"
+               href="#"
+               role="button"
+               data-bs-toggle="dropdown"
+               aria-expanded="false">
+
+                <!-- Avatar -->
+                <div class="rounded-circle bg-primary-subtle d-flex align-items-center justify-content-center"
+                     style="width: 32px; height: 32px;">
+                    <i class="bi bi-person text-primary"></i>
+                </div>
+
+                <!-- Nom + rôle -->
+                <div class="d-none d-sm-block text-start">
+                    <p class="mb-0 fw-semibold text-dark"
+                       th:if="${#authorization.expression('isAuthenticated()')}"
+                       th:text="${#authentication.principal.nom}">
+                        Nom de l'utilisateur
+                    </p>
+                    <p class="mb-0 text-muted small text-capitalize"
+                       th:if="${#authorization.expression('isAuthenticated()')}"
+                       ><span th:text="${#authorization.expression('hasRole(''ADMIN'')') ? 'COMMERCIAL' :
+                                       (#authorization.expression('hasRole(''COMMERCIAL'')') ? 'VENTE' :
+                                        #authentication.principal.role)}">
+                        </span>
+                    </p>
+                </div>
+            </a>
+
+            <!-- Menu déroulant -->
+            <ul th:if="${#authorization.expression('isAuthenticated()')}" class="dropdown-menu dropdown-menu-end shadow">
+                <li>
+                    <a class="dropdown-item" th:href="@{/compte}">
+                        <i class="bi bi-person-circle me-2"></i> Mon compte
+                    </a>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <form th:action="@{/logout}" method="post">
+                        <button class="dropdown-item text-danger" type="submit">
+                            <i class="bi bi-box-arrow-right me-2"></i> Déconnexion
+                        </button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+
+    </div>
+    <div aria-live="polite" aria-atomic="true" class="position-relative">
+        <div class="toast-container position-fixed top-0 start-50 translate-middle-x p-3" style="z-index: 1055">
+            <div class="toast align-items-center text-white border-0"
+                 th:classappend="${toastType == 'success'} ? ' bg-success' : ' bg-danger'"
+                 role="alert" th:if="${toastMessage}" id="toastMessage">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        <span th:text="${toastMessage}">Message ici</span>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+

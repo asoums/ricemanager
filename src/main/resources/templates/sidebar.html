@@ -1,0 +1,27 @@
+<div style="height: 100vh;" th:fragment="sidebar"
+     class="offcanvas offcanvas-start bg-white border-end"
+     tabindex="-1"
+     id="sidebar"
+     aria-labelledby="sidebarLabel">
+
+  <div class="offcanvas-header d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
+    <div class="d-flex align-items-center">
+      <img th:src="@{/images/logo.png}" alt="Logo" style="height: 32px;" class="me-2">
+      <h5 id="sidebarLabel" class="offcanvas-title text-dark fw-bold mb-0">Nanan</h5>
+    </div>
+    <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" aria-label="Fermer"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <nav class="nav flex-column">
+      <a th:if="${#authorization.expression('hasAnyRole(''ADMIN'',''GESTIONNAIRE'',''SUPERADMIN'')')}" class="nav-link px-4 py-3" th:classappend="${view == 'dashboard'} ? 'active text-dark bg-secondary-subtle fw-bold border-start border-end border-secondary' : 'text-dark'" th:href="@{/tableau-de-bord}"><i class="bi bi-speedometer2 me-2"></i>Tableau de bord</a>
+      <a class="nav-link px-4 py-3" th:classappend="${view == 'customer'} ? 'active text-dark bg-secondary-subtle fw-bold border-start border-end border-secondary' : 'text-dark'" th:href="@{/clients}"><i class="bi bi-people me-2"></i>Clients</a>
+      <a class="nav-link px-4 py-3" th:classappend="${view == 'sales'} ? 'active text-dark bg-secondary-subtle fw-bold border-start border-end border-secondary' : 'text-dark'" th:href="@{/ventes}"><i class="bi bi-bag me-2"></i>Ventes</a>
+      <a class="nav-link px-4 py-3" th:classappend="${view == 'reminders'} ? 'active text-dark bg-secondary-subtle fw-bold border-start border-end border-secondary' : 'text-dark'" th:href="@{/relances}"><i class="bi bi-bell me-2"></i>Relances</a>
+      <a th:if="${#authorization.expression('hasAnyRole(''ADMIN'',''GESTIONNAIRE'',''SUPERADMIN'')')}" class="nav-link px-4 py-3" th:classappend="${view == 'product'} ? 'active text-dark bg-secondary-subtle fw-bold border-start border-end border-secondary' : 'text-dark'" th:href="@{/produits}"><i class="bi bi-box-seam me-2"></i>Produits</a>
+      <a th:if="${#authorization.expression('hasAnyRole(''GESTIONNAIRE'',''SUPERADMIN'')')}" class="nav-link px-4 py-3" th:classappend="${view == 'user'} ? 'active text-dark bg-secondary-subtle fw-bold border-start border-end border-secondary' : 'text-dark'" th:href="@{/utilisateurs}"><i class="bi bi-person-gear me-2"></i>Utilisateurs</a>
+      <a th:if="${#authorization.expression('hasAnyRole(''GESTIONNAIRE'',''SUPERADMIN'')')}" class="nav-link px-4 py-3" th:classappend="${view == 'recent-activity'} ? 'active text-dark bg-secondary-subtle fw-bold border-start border-end border-secondary' : 'text-dark'" th:href="@{/activites}"><i class="bi bi-clock-history me-2"></i>Activités</a>
+      <a th:if="${#authorization.expression('hasRole(''SUPERADMIN'')')}" class="nav-link px-4 py-3" th:classappend="${view == 'config-relance'} ? 'active text-dark bg-secondary-subtle fw-bold border-start border-end border-secondary' : 'text-dark'" th:href="@{/config}"><i class="bi bi-controller me-2"></i>Configuration</a>
+      <!--a class="nav-link px-4 py-3" th:classappend="${view == 'revenue'} ? 'active text-dark bg-secondary-subtle fw-bold border-start border-end border-secondary' : 'text-dark'" th:href="@{/revenus}"><i class="bi bi-cash-stack me-2"></i>Revenus</a-->
+    </nav>
+  </div>
+</div>

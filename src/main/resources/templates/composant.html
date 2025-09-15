@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+
+<div th:if="${notifMessage}" class="modal fade" id="notifModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-sm modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header" th:classappend="'bg-' + ${notifType}">
+        <h5 class="modal-title text-white">Notification</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+      </div>
+      <div class="modal-body">
+        <p th:text="${notifMessage}"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script th:inline="javascript">
+  /* document.addEventListener('DOMContentLoaded', function () {
+     let notifMessage = [[${notifMessage}]];
+     if (notifMessage) {
+       const modal = new bootstrap.Modal(document.getElementById('notifModal'));
+       modal.show();
+
+       setTimeout(function () {
+         modal.hide();
+       }, 3000);
+     }
+   });*/
+</script>
+
+
+<!-- Modal d’ajout/édition/vue -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="venteModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <form th:action="@{/ventes/save}" method="post" th:object="${vente}">
+        <div class="modal-header">
+          <h5 class="modal-title" id="editModalLabel">Vente</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" th:field="*{id}" />
+
+          <div class="row g-3">
+
+            <div class="col-md-6">
+              <label class="form-label">Client <span class="text-danger">*</span></label>
+              <select class="form-select" th:field="*{client.id}" required>
+                <option value="">-- Sélectionner un client --</option>
+                <option th:each="client : ${clients}" th:value="${client.id}" th:text="${client.nom}"></option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Produit <span class="text-danger">*</span></label>
+              <select id="produit" class="form-select" th:field="*{produit.id}" required>
+                <option value="">-- Sélectionner un produit --</option>
+                <option th:each="produit : ${produits}" th:value="${produit.id}" th:text="${produit.nom}"></option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Quantité <span class="text-danger">*</span></label>
+              <input type="number" min="1" class="form-control" th:field="*{quantite}" required />
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Montant total <span class="text-danger">*</span></label>
+              <input type="number" min="0" step="100" class="form-control" th:field="*{montantTotal}" required />
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Date de vente <span class="text-danger">*</span></label>
+              <input type="date" class="form-control" th:field="*{dateVente}" required />
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Commercial</label>
+              <select class="form-select" th:field="*{commercial.id}">
+                <option th:each="u : ${utilisateurs}" th:value="${u.id}" th:text="${u.nom}"></option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Date de relance</label>
+              <input type="date" class="form-control" th:field="*{dateRelance}" />
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Notes</label>
+              <textarea class="form-control" rows="3" th:field="*{notes}"></textarea>
+            </div>
+
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+<!-- Actions rapides -->
+<div class="bg-white rounded shadow-sm p-4">
+  <h5 class="fw-semibold mb-3">Actions rapides</h5>
+  <div class="row">
+    <div class="col-md-12 mb-4">
+      <a th:href="@{/clients}" class="btn w-100 d-flex align-items-center justify-content-center p-3 bg-primary bg-opacity-10 border-0">
+        <i class="bi bi-people-fill text-primary me-2"></i>
+        <span class="text-primary fw-medium">Gestion des clients</span>
+      </a>
+    </div>
+    <div class="col-md-12 mb-4">
+      <a th:href="@{/ventes}" class="btn w-100 d-flex align-items-center justify-content-center p-3 bg-success bg-opacity-10 border-0">
+        <i class="bi bi-bag-fill text-success me-2"></i>
+        <span class="text-success fw-medium">Gestion des ventes</span>
+      </a>
+    </div>
+    <div class="col-md-12 mb-4">
+      <a th:href="@{/produits}" class="btn w-100 d-flex align-items-center justify-content-center p-3 bg-purple bg-opacity-10 border-0">
+        <i class="bi bi-box-seam text-purple me-2"></i>
+        <span class="text-purple fw-medium">Gestion des produits</span>
+      </a>
+    </div>
+    <div class="col-md-12 mb-4">
+      <a th:href="@{/utilisateurs}" class="btn w-100 d-flex align-items-center justify-content-center p-3 bg-secondary bg-opacity-10 border-0">
+        <i class="bi bi-person-dash text-purple me-2"></i>
+        <span class="text-purple fw-medium">Gestion des utilisateurs</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+
+<script th:inline="javascript">
+  /*<![CDATA[*/
+  const ctx = document.getElementById('revenueChart').getContext('2d');
+
+  const data = {
+    labels: /*[[${months}]]*/ ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin'],
+    datasets: [{
+      label: 'Revenu en FCFA',
+      data: /*[[${revenues}]]*/ [4000, 3000, 5000, 4500, 6000, 5500],
+      backgroundColor: '#3B82F6',
+      borderRadius: 4,
+      borderSkipped: false
+    }]
+  };
+
+  const config = {
+    type: 'bar',
+    data: data,
+    options: {
+      scales: {
+        y: {
+          beginAtZero: true
+        }
+      },
+      plugins: {
+        tooltip: {
+          callbacks: {
+            label: function(context) {
+              return context.parsed.y + ' FCFA';
+            }
+          }
+        }
+      },
+      responsive: true,
+      maintainAspectRatio: false,
+    }
+  };
+
+  new Chart(ctx, config);
+  /*]]>*/
+</script>
+
+
+</body>
+</html>

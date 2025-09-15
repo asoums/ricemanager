@@ -1,0 +1,153 @@
+<div th:fragment="content">
+  <style>
+    .btn:hover {
+      background-color: #495057;
+      border-bottom-color: #0c0c0c;
+    }
+    .chart-container {
+      position: relative;
+      height: 300px;
+      width: 100%;
+    }
+  </style>
+
+  <div>
+    <!-- Titre principal -->
+    <h1 class="fs-3 fw-bold text-dark">Tableau de bord</h1>
+  </div>
+
+  <!-- Cartes de statistiques -->
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-2 g-4 my-4">
+    <div class="col" th:each="card : ${statsCards}">
+      <div class="bg-white rounded shadow-sm p-3 h-100">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <p class="text-muted mb-1" th:text="${card.titre}">Titre</p>
+            <h4 class="fw-bold mb-0" th:text="${card.valeur}">0</h4>
+          </div>
+          <div th:class="'p-3 rounded-circle ' + ${card.couleur}"></div>
+        </div>
+        <div class="d-flex align-items-center mt-3">
+          <i class="bi" th:class="${card.estPositive} ? 'bi-graph-up text-success me-1' : 'bi-graph-down text-danger me-1'"></i>
+          <span th:text="${card.variation}" th:class="${card.estPositive} ? 'text-success fw-medium' : 'text-danger fw-medium'">+0%</span>
+          <small class="text-muted ms-2">par rapport au mois dernier</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Graphiques -->
+  <div class="row g-4">
+    <!-- Ventes par mois -->
+    <div class="col-lg-6">
+      <div class="bg-white rounded shadow-sm p-4 mb-4">
+        <h3 class="h5 mb-4 text-dark">Ventes par mois</h3>
+        <div class="chart-container">
+          <canvas id="ventesMoisChart"></canvas>
+        </div>
+        <button class="btn btn-sm btn-primary mt-2" id="downloadVentesMoisChart">Télécharger</button>
+      </div>
+    </div>
+
+    <!-- Montant par mois -->
+    <div class="col-lg-6">
+      <div class="bg-white rounded shadow-sm p-4 mb-4">
+        <h5>Montant total par mois</h5>
+        <div class="chart-container">
+          <canvas id="montantParMoisChart"></canvas>
+        </div>
+        <button class="btn btn-sm btn-primary mt-2" id="downloadMontantParMoisChart">Télécharger</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Ventes par commercial -->
+    <div class="col-md-6 mb-4">
+      <div class=" p-4 position-relative">
+        <h5>Répartition des ventes par commercial</h5>
+        <div class="chart-container" style="height: 250px;">
+          <canvas id="ventesParCommercialChart"></canvas>
+        </div>
+        <button class="btn btn-sm btn-primary mt-2 position-relative" id="downloadVentesParCommercialChart">Télécharger</button>
+      </div>
+    </div>
+
+    <!-- Ventes par produit -->
+    <div class="col-md-6 mb-4">
+      <div class=" p-4 position-relative">
+        <h5>Répartition des ventes par produit</h5>
+        <div class="chart-container" style="height: 250px;">
+          <canvas id="ventesParProduitChart"></canvas>
+        </div>
+        <button class="btn btn-sm btn-primary mt-2 position-relative" id="downloadVentesParProduitChart">Télécharger</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Script Chart.js -->
+  <script th:inline="javascript">
+    /*<![CDATA[*/
+    document.addEventListener("DOMContentLoaded", function() {
+
+      // Ventes par mois
+      const ventesMoisCtx = document.getElementById('ventesMoisChart');
+      const ventesMoisChart = new Chart(ventesMoisCtx, {
+        type: 'bar',
+        data: {
+          labels: [[${moisLabels}]],
+          datasets: [{
+            label: 'Nombre de ventes',
+            data: [[${moisData}]],
+            borderWidth: 1,
+            backgroundColor: 'rgba(75, 192, 192, 0.5)',
+            borderColor: 'rgba(75, 192, 192, 1)'
+          }]
+        },
+        options: { responsive: true, plugins: { legend: {display: false} }, scales: { y: {beginAtZero: true} } }
+      });
+      document.getElementById('downloadVentesMoisChart').addEventListener('click', function() {
+        const url = ventesMoisChart.toBase64Image(); const a = document.createElement('a'); a.href = url; a.download = 'ventes_par_mois.png'; a.click();
+      });
+
+      // Montant par mois
+      const montantParMoisLabels = [[${montantParMois.keySet()}]];
+      const montantParMoisData = [[${montantParMois.values()}]];
+      const montantParMoisChart = new Chart(document.getElementById('montantParMoisChart'), {
+        type: 'line',
+        data: { labels: montantParMoisLabels, datasets: [{ label: 'Montant (FCFA)', data: montantParMoisData, backgroundColor: 'rgba(16, 185, 129, 0.5)', borderColor: 'rgba(16, 185, 129, 1)' }] },
+        options: { responsive: true }
+      });
+      document.getElementById('downloadMontantParMoisChart').addEventListener('click', function() {
+        const url = montantParMoisChart.toBase64Image(); const a = document.createElement('a'); a.href = url; a.download = 'montant_par_mois.png'; a.click();
+      });
+
+      // Ventes par commercial
+      const ventesParCommercialLabels = [[${ventesParCommercial.keySet()}]];
+      const ventesParCommercialData = [[${ventesParCommercial.values()}]];
+      const ventesParCommercialChart = new Chart(document.getElementById('ventesParCommercialChart'), {
+        type: 'pie',
+        data: { labels: ventesParCommercialLabels, datasets: [{ data: ventesParCommercialData, backgroundColor: ['rgba(59,130,246,0.5)','rgba(16,185,129,0.5)','rgba(245,158,11,0.5)','rgba(239,68,68,0.5)','rgba(139,92,246,0.5)'], borderColor: ['rgba(59,130,246,1)','rgba(16,185,129,1)','rgba(245,158,11,1)','rgba(239,68,68,1)','rgba(139,92,246,1)'], borderWidth: 2 }] },
+        options: { responsive: true }
+      });
+      document.getElementById('downloadVentesParCommercialChart').addEventListener('click', function() {
+        const url = ventesParCommercialChart.toBase64Image(); const a = document.createElement('a'); a.href = url; a.download = 'ventes_par_commercial.png'; a.click();
+      });
+
+      // Ventes par produit
+      const ventesParProduitLabels = [[${ventesParProduit.keySet()}]];
+      const ventesParProduitData = [[${ventesParProduit.values()}]];
+      const ventesParProduitChart = new Chart(document.getElementById('ventesParProduitChart'), {
+        type: 'doughnut',
+        data: { labels: ventesParProduitLabels, datasets: [{ data: ventesParProduitData, backgroundColor: ['rgba(59,130,246,0.5)','rgba(16,185,129,0.5)','rgba(245,158,11,0.5)','rgba(239,68,68,0.5)','rgba(139,92,246,0.5)','rgba(99,102,241,0.5)'], borderColor: ['rgba(59,130,246,1)','rgba(16,185,129,1)','rgba(245,158,11,1)','rgba(239,68,68,1)','rgba(139,92,246,1)','rgba(99,102,241,1)'], borderWidth: 2 }] },
+        options: { responsive: true }
+      });
+      document.getElementById('downloadVentesParProduitChart').addEventListener('click', function() {
+        const url = ventesParProduitChart.toBase64Image(); const a = document.createElement('a'); a.href = url; a.download = 'ventes_par_produit.png'; a.click();
+      });
+
+    });
+    /*]]>*/
+  </script>
+</div>

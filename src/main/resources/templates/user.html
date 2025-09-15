@@ -1,0 +1,246 @@
+<div th:fragment="content">
+  <div>
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start mb-4">
+      <div>
+        <h1 class="h3 fw-bold">Gestion des utilisateurs</h1>
+        <p class="text-muted">Gérez les utilisateurs du système et leurs permissions</p>
+      </div>
+      <button id="btn-new-user" class="btn btn-outline-dark"
+              data-bs-toggle="modal" data-bs-target="#userModal">
+        <i class="bi bi-plus-circle me-2"></i> Ajouter un utilisateur
+      </button>
+    </div>
+
+    <!-- Statistiques -->
+    <div class="row g-4 mb-4">
+      <div class="col-md-3">
+        <div class="card shadow-sm">
+          <div class="card-body d-flex align-items-center">
+            <i class="bi bi-person-check text-success fs-3 me-3"></i>
+            <div>
+              <p class="mb-0 text-muted">Utilisateurs actifs</p>
+              <h5 class="mb-0" th:text="${nbCompteActif}">0</h5>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card shadow-sm">
+          <div class="card-body d-flex align-items-center">
+            <i class="bi bi-person-dash text-danger fs-3 me-3"></i>
+            <div>
+              <p class="mb-0 text-muted">Utilisateurs inactifs</p>
+              <h5 class="mb-0" th:text="${nbCompteInactif}">0</h5>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card shadow-sm">
+          <div class="card-body d-flex align-items-center">
+            <i class="bi bi-person-gear text-purple fs-3 me-3"></i>
+            <div>
+              <p class="mb-0 text-muted">Administrateurs</p>
+              <h5 class="mb-0" th:text="${nbAdmin}">0</h5>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card shadow-sm">
+          <div class="card-body d-flex align-items-center">
+            <i class="bi bi-person-badge text-primary fs-3 me-3"></i>
+            <div>
+              <p class="mb-0 text-muted">Commerciaux</p>
+              <h5 class="mb-0" th:text="${nbCommercial}">0</h5>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tableau des utilisateurs -->
+    <div class="card p-3 mb-4">
+      <div class="row g-2">
+        <div class="table-responsive">
+          <table id="table" class="table table-hover  align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Utilisateur</th>
+                <th>Contact</th>
+                <th>Rôle</th>
+                <th>Clients assignés</th>
+                <th>Statut</th>
+                <th>Créé le</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="user : ${utilisateurs}">
+                <td>
+                  <div class="d-flex align-items-center">
+                    <div class="avatar bg-primary text-white rounded-circle me-2 text-center" style="width:40px;height:40px;">
+                      <span th:text="${#strings.substring(user.nom,0,1)}">U</span>
+                    </div>
+                    <div>
+                      <div th:text="${user.nom}" class="fw-bold"></div>
+                      <div class="text-muted small" th:text="${user.email}"></div>
+                    </div>
+                  </div>
+                </td>
+                <td th:text="${user.telephone != null ? user.telephone : 'N/A'}">N/A</td>
+                <td>
+                  <span class="badge text-dark-d bg-primary" th:if="${#strings.equalsIgnoreCase(user.role,'ADMIN')}">COMMERCIAL</span>
+
+                  <span class="badge text-dark bg-light" th:if="${#strings.equalsIgnoreCase(user.role,'COMMERCIAL')}">VENTE</span>
+
+                  <span class="badge text-dark bg-secondary" th:unless="${#strings.equalsIgnoreCase(user.role,'ADMIN') or #strings.equalsIgnoreCase(user.role,'COMMERCIAL')}"
+                        th:text="${user.role}">
+                  </span>
+                </td>
+                <td th:text="${user.role == 'COMMERCIAL' ? #lists.size(user.clients) : 'Tous'}">0</td>
+                <td>
+                <span class="badge"
+                      th:classappend="${user.actif} ? ' bg-success' : ' bg-danger'"
+                      th:text="${user.actif ? 'Actif' : 'Inactif'}">
+                </span>
+                </td>
+                <td th:text="${#temporals.format(user.dateCreation, 'dd/MM/yyyy')}">--</td>
+                <td>
+                  <div class="btn-group btn-group-sm" role="group">
+                    <a href="#" class="btn btn-outline-secondary btn-edit-user"  th:attr="data-id=${user.id}" title="Voir"><i class="bi bi-eye"></i></a>
+                    <a th:if="${#authorization.expression('hasAnyRole(''GESTIONNAIRE'',''SUPERADMIN'')')}" th:href="@{/utilisateurs/delete/{id}(id=${user.id})}" class="btn btn-outline-danger" onclick="return confirm('Confirmer la suppression ?')" title="Supprimer"><i class="bi bi-trash"></i></a>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+            <tfoot class="table-light">
+            <tr>
+              <th>Utilisateur</th>
+              <th>Contact</th>
+              <th>Rôle</th>
+              <th>Clients assignés</th>
+              <th>Statut</th>
+              <th>Créé le</th>
+              <th>Actions</th>
+            </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="userModal" class="modal fade" tabindex="-1" aria-hidden="true"  role="dialog">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <form th:action="@{/utilisateurs/save}" method="post" th:object="${utilisateur}">
+          <div class="modal-header">
+            <h5 class="modal-title" id="userModalLabel">Utilisateur</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" th:field="*{id}" />
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Nom complet <span class="text-danger">*</span></label>
+                <input type="text" class="form-control"  th:field="*{nom}" required />
+                <div class="text-danger" th:if="${#fields.hasErrors('nom')}" th:errors="*{nom}"></div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Nom d'utilisateur <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" th:field="*{username}" required />
+                <div class="text-danger" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+              </div>
+
+              <div class="col-md-12">
+                <label class="form-label">Email <span class="text-danger">*</span></label>
+                <input type="email" class="form-control" placeholder="email@email.com" th:field="*{email}" required />
+                <div class="text-danger" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Téléphone</label>
+                <input type="text" class="form-control" th:field="*{telephone}" />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Rôle <span class="text-danger">*</span></label>
+                <select class="form-select" th:field="*{role}" required>
+                  <option value="COMMERCIAL">VENTE</option>
+                  <option value="ADMIN">COMMERCIAL</option>
+                  <option value="GESTIONNAIRE">GESTIONNAIRE</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Mot de passe <span class="text-danger">*</span></label>
+                <input type="password" class="form-control" th:field="*{password}"
+                       pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$"
+                       title="Le mot de passe doit comporter au moins 8 caractères, dont une majuscule, une minuscule, un chiffre et un caractère spécial (@$!%*?&)."
+                       required />
+                <div class="text-danger" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Statut <span class="text-danger">*</span></label>
+                <select class="form-select" th:field="*{actif}" required>
+                  <option th:value="true" th:selected="${statut == 'true'}">Actif</option>
+                  <option th:value="false" th:selected="${statut == 'false'}">Inactif</option>
+                </select>
+              </div>
+
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-danger" data-bs-dismiss="modal">Annuler</button>
+            <button type="submit" class="btn btn-success">Enregistrer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script th:inline="javascript">
+    document.addEventListener("DOMContentLoaded", function () {
+      let userModal = new bootstrap.Modal(document.getElementById("userModal"));
+      let form = document.querySelector("#userModal form");
+
+      // Boutons d'édition
+      document.querySelectorAll(".btn-edit-user").forEach(button => {
+        button.addEventListener("click", function () {
+          const userId = this.dataset.id;
+          form.querySelector('[name="id"]').disabled = false;
+          form.querySelector('[name="username"]').readOnly = true;
+          fetch(`/nanan/utilisateurs/api/edit/${userId}`)
+                  .then(res => res.json())
+                  .then(data => {
+                    console.log(data);
+                    form.querySelector('[name="id"]').value = data.id || '';
+                    form.querySelector('[name="nom"]').value = data.nom || '';
+                    form.querySelector('[name="username"]').value = data.username || '';
+                    form.querySelector('[name="telephone"]').value = data.telephone || '';
+                    form.querySelector('[name="email"]').value = data.email || '';
+                    form.querySelector('[name="role"]').value = data.role || '';
+                    form.querySelector('[name="password"]').value = ''; // Mot de passe vide par sécurité
+                    form.querySelector('[name="password"]').required = false;
+                    form.querySelector('[name="actif"]').value = data.actif;
+                    userModal.show();
+                  })
+                  .catch(err => console.error("Erreur chargement utilisateur:", err));
+        });
+      });
+
+      // Bouton création
+      document.getElementById("btn-new-user").addEventListener("click", function () {
+        form.reset();
+        form.querySelector('[name="id"]').value = '';
+        userModal.show();
+      });
+    });
+  </script>
+
+</div>

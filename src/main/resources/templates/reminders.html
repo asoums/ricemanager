@@ -1,0 +1,125 @@
+<div th:fragment="content" >
+  <h1 class="mb-3">Relances</h1>
+  <p>Gestion des rappels clients</p>
+
+  <!-- Statistiques -->
+  <div class="row mb-4">
+    <div class="col-md-3">
+      <div class="card text-dark bg-light">
+        <div class="card-body">
+          <h5 class="card-title">Total</h5>
+          <p class="card-text fs-4 fw-bold" th:text="${relances.size()}">0</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-dark bg-warning">
+        <div class="card-body">
+          <h5 class="card-title">À rappeler</h5>
+          <p class="card-text fs-4 fw-bold" th:text="${nbARelance}">0</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-white" style="background-color: #f97316;">
+        <div class="card-body">
+          <h5 class="card-title">En cours</h5>
+          <p class="card-text fs-4 fw-bold" th:text="${nbEnCours}">0</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card text-white bg-success">
+        <div class="card-body">
+          <h5 class="card-title">Terminées</h5>
+          <p class="card-text fs-4 fw-bold" th:text="${nbComplete}">0</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card p-3 mb-4">
+    <div class="row g-2">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle" id="table">
+          <thead class="table-light">
+          <tr>
+            <th>Client</th>
+            <th>Type de Relance</th>
+            <th>Date prévue</th>
+            <th>Assigné à</th>
+            <th>Terminé par</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr th:each="relance : ${relances}">
+            <td th:text="${relance.client?.nom} ?: 'Non assigné'">Client</td>
+            <td>
+              <span th:class="${
+                          #strings.equalsIgnoreCase(relance.type, 'TELEPHONE') ? 'bi bi-telephone me-1 text-primary' :
+                          (#strings.equalsIgnoreCase(relance.type, 'SMS') ? 'bi bi-chat-text me-1 text-success' : '')
+                      }"
+                    th:text="${relance.vente.contact != null && !#strings.isEmpty(relance.vente.contact)
+                ? relance.type + ' : ' + relance.vente.contact
+                : relance.type + ' : ' + relance.client.telephone}">
+              </span>
+            </td>
+            <td th:text="${relance.dateProgrammee}">Date</td>
+            <td th:text="${relance.attribueA?.nom} ?: 'Non assigné'">Assigné à</td>
+            <td>
+              <span th:if="${relance.termineePar != null and relance.termineePar.nom != null and relance.termineeLe != null}"
+                    th:text="${relance.termineePar.nom + ' - ' + relance.termineeLe}"></span>
+              <span th:unless="${relance.termineePar != null and relance.termineePar.nom != null and relance.termineeLe != null}">
+                    Non assigné
+              </span>
+            </td>
+            <td>
+                  <span
+                          th:class="${
+                          #strings.equalsIgnoreCase(relance.statut, 'A_RELANCER') ? 'badge bg-warning text-dark' :
+                          (#strings.equalsIgnoreCase(relance.statut, 'EN_ATTENTE') ? 'badge bg-warning-subtle text-white' :
+                          (#strings.equalsIgnoreCase(relance.statut, 'TERMINEE') ? 'badge bg-success' : 'badge bg-secondary'))
+                          }"
+                                          th:style="${relance.statut == 'EN_ATTENTE' ? 'background-color: #f97316;' : ''}"
+                                          th:text="${
+                            #strings.equalsIgnoreCase(relance.statut, 'A_RELANCER') ? 'À rappeler' :
+                            (#strings.equalsIgnoreCase(relance.statut, 'EN_ATTENTE') ? 'En cours' :
+                            (#strings.equalsIgnoreCase(relance.statut, 'TERMINEE') ? 'Terminée' : 'Enregistré'))
+                          }">
+                        </span>
+            </td>
+            <td>
+              <form th:if="${#strings.equalsIgnoreCase(relance.statut, 'A_RELANCER')}"
+                    th:action="@{/relances/{id}/update-status(id=${relance.id})}" method="post" class="d-inline">
+                <input type="hidden" name="newStatus" value="EN_ATTENTE" />
+                <button type="submit" class="btn btn-sm btn-warning">Démarrer</button>
+              </form>
+
+              <form th:if="${#strings.equalsIgnoreCase(relance.statut, 'EN_ATTENTE')}"
+                    th:action="@{/relances/{id}/update-status(id=${relance.id})}" method="post" class="d-inline">
+                <input type="hidden" name="newStatus" value="TERMINEE" />
+                <button type="submit" class="btn btn-sm btn-success">Terminer</button>
+              </form>
+            </td>
+          </tr>
+          </tbody>
+          <tfoot class="table-light">
+          <tr>
+            <th>Client</th>
+            <th>Type de Relance</th>
+            <th>Date prévue</th>
+            <th>Assigné à</th>
+            <th>Terminé par</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+

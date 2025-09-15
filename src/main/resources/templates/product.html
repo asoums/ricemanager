@@ -1,0 +1,246 @@
+
+  <div th:fragment="content">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
+        <div>
+          <h1 class="h3 fw-bold text-dark">Gestion des produits</h1>
+          <p class="text-muted">Gérez les produits de riz, les prix et les rappels</p>
+        </div>
+        <button id="btn-new-product" class="btn btn-outline-dark mt-3 mt-md-0" data-bs-toggle="modal" data-bs-target="#productModal">
+          <i class="bi bi-plus-circle me-2"></i> Ajouter un produit
+        </button>
+      </div>
+
+
+      <div class="row g-4 mb-4">
+        <div class="col-md-4">
+          <div class="bg-white border rounded p-3">
+            <div class="d-flex align-items-center">
+              <i class="bi bi-box text-primary fs-3 me-3"></i>
+              <div>
+                <small class="text-muted">Produits actifs</small>
+                <h5 class="mb-0" th:text="${#lists.size(products)}">0</h5>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="bg-white border rounded p-3">
+            <div class="d-flex align-items-center">
+              <i class="bi bi-box-seam text-success fs-3 me-3"></i>
+              <div>
+                <small class="text-muted">Produits actifs</small>
+                <h5 class="mb-0" th:text="${#lists.size(productsActifs)}">0</h5>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="bg-white border rounded p-3">
+            <div class="d-flex align-items-center">
+              <i class="bi bi-box text-danger fs-3 me-3"></i>
+              <div>
+                <small class="text-muted">Produits inactifs</small>
+                <h5 class="mb-0" th:text="${#lists.size(productsInactifs)}">0</h5>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!--div class="col-md-3">
+          <div class="bg-white border rounded p-3">
+            <div class="d-flex align-items-center">
+              <i class="bi bi-tag text-primary fs-3 me-3"></i>
+              <div>
+                <small class="text-muted">Types de riz</small>
+                <h5 class="mb-0" th:text="${nbTypesRiz}">0</h5>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="bg-white border rounded p-3">
+            <div class="d-flex align-items-center">
+              <i class="bi bi-cash-coin text-purple fs-3 me-3"></i>
+              <div>
+                <small class="text-muted">Prix moyen/kg</small>
+                <h5 class="mb-0" th:text="${prixMoyenKg}">0.00 €</h5>
+              </div>
+            </div>
+          </div>
+        </div-->
+      </div>
+
+      <!-- Tableau des produits -->
+    <div class="card p-3 mb-4">
+      <div class="row g-2">
+        <div class="table-responsive">
+          <table id="table" class="table table-hover align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>Produit</th>
+                <th>Type de riz</th>
+                <th>Poids</th>
+                <th>Prix</th>
+                <th>Rappel (jours)</th>
+                <th>Statut</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+            <tr th:each="product : ${products}">
+              <td>
+                <div class="d-flex align-items-center">
+                  <div class="bg-primary bg-opacity-25 text-primary rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                    <i class="bi bi-box"></i>
+                  </div>
+                  <div>
+                    <div class="fw-semibold" th:text="${product.nom}">Riz</div>
+                    <small class="text-muted">Ajouté le <span th:text="${product.dateCreation}"></span></small>
+                  </div>
+                </div>
+              </td>
+              <td><span class="badge bg-secondary" th:text="${product.typeRiz}">Type</span></td>
+              <td th:text="${product.poids + ' kg'}">0 kg</td>
+              <td th:text="${product.prixParKg + ' Fcfa'}">0.00 Fcfa</td>
+              <td th:text="${product.joursRelance}">0</td>
+              <td>
+                <span
+                  th:class="${#strings.equalsIgnoreCase(product.statut, 'ACTIF') ? 'badge bg-success' : 'badge bg-danger'}"
+                  th:text="${product.statut}">
+                </span>
+              </td>
+
+              <td>
+                <div class="btn-group btn-group-sm" role="group">
+                  <!--a href="#" class="btn btn-outline-primary" th:attr="data-id=${product.id}" data-bs-toggle="modal" data-bs-target="#productModal" title="Voir"><i class="bi bi-eye"></i></a-->
+                  <a href="#" class="btn btn-outline-secondary btn-edit-product"  th:attr="data-id=${product.id}" title="Voir"><i class="bi bi-eye"></i></a>
+                  <a th:if="${#authorization.expression('hasAnyRole(''GESTIONNAIRE'',''SUPERADMIN'')')}" th:href="@{/produits/delete/{id}(id=${product.id})}" class="btn btn-outline-danger" onclick="return confirm('Confirmer la suppression ?')" title="Supprimer"><i class="bi bi-trash"></i></a>
+                </div>
+              </td>
+            </tr>
+            </tbody>
+            <tfoot class="table-light">
+              <tr>
+                <th>Produit</th>
+                <th>Type de riz</th>
+                <th>Poids</th>
+                <th>Prix</th>
+                <th>Rappel (jours)</th>
+                <th>Statut</th>
+                <th>Actions</th>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal d’ajout/édition/vue -->
+    <div class="modal fade" id="productModal" tabindex="-1" aria-labelledby="productModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+          <form th:action="@{/produits/save}" method="post" th:object="${product}">
+            <div class="modal-header">
+              <h5 class="modal-title" id="productModalLabel">Produit</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+              <input type="hidden" th:field="*{id}" />
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label for="nom" class="form-label">Nom du produit <span class="text-danger">*</span></label>
+                  <input type="text" id="nom" class="form-control" th:field="*{nom}" required />
+                  <div class="text-danger" th:if="${#fields.hasErrors('nom')}" th:errors="*{nom}"></div>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label">Type de riz <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" th:field="*{typeRiz}" required />
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label">Poids (kg) <span class="text-danger">*</span></label>
+                  <input type="number" min="0" step="0.1" class="form-control" th:field="*{poids}" required />
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label">Prix (Fcfa) <span class="text-danger">*</span></label>
+                  <input type="number" min="0" step="100" class="form-control" th:field="*{prixParKg}" required />
+                  <div class="text-danger" th:if="${#fields.hasErrors('prixParKg')}" th:errors="*{prixParKg}"></div>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label">Jours avant rappel <span class="text-danger">*</span></label>
+                  <input type="number" min="1" step="1" class="form-control" th:field="*{joursRelance}" required />
+                  <div class="text-danger" th:if="${#fields.hasErrors('joursRelance')}" th:errors="*{joursRelance}"></div>
+                </div>
+
+
+                <div class="col-md-6">
+                  <label class="form-label">Statut <span class="text-danger">*</span></label>
+                  <select class="form-select" th:field="*{statut}" required>
+                    <option value="ACTIF" th:selected="${statut == 'ACTIF'}">Actif</option>
+                    <option value="INACTIF" th:selected="${statut == 'INACTIF'}">Inactif</option>
+                  </select>
+                  <div class="text-danger" th:if="${#fields.hasErrors('statut')}" th:errors="*{statut}"></div>
+                </div>
+
+                <div class="col-12">
+                  <label class="form-label">Description</label>
+                  <textarea class="form-control" rows="3" th:field="*{description}"></textarea>
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline-danger" data-bs-dismiss="modal">Annuler</button>
+              <button type="submit" id="save" class="btn btn-success">Enregistrer</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    <script>
+      document.addEventListener("DOMContentLoaded", function (){
+
+        let productModal = new bootstrap.Modal(document.getElementById("productModal"));
+        let modalElement = document.getElementById("productModal");
+        let form = modalElement.querySelector("form");
+
+        // Fonction d'edition
+
+        const editButtons = document.querySelectorAll(".btn-edit-product");
+
+        editButtons.forEach(button => {
+          button.addEventListener("click", function () {
+            const productId = this.dataset.id;
+
+            form.querySelector('[name="id"]').disabled=false;
+
+            fetch(`/nanan/produits/api/edit/${productId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                      // Remplir les champs du formulaire
+                      form.querySelector('[name="id"]').value = data.id || '';
+                      form.querySelector('[name="nom"]').value = data.nom || '';
+                      form.querySelector('[name="typeRiz"]').value = data.typeRiz || '';
+                      form.querySelector('[name="poids"]').value = data.poids || '';
+                      form.querySelector('[name="prixParKg"]').value = data.prixParKg || '';
+                      form.querySelector('[name="joursRelance"]').value = data.joursRelance || '';
+                      form.querySelector('[name="statut"]').value = data.statut || '';
+                      form.querySelector('[name="description"]').value = data.description || '';
+                      productModal.show()
+                    })
+                    .catch(error => {
+                      console.error("Erreur lors du chargement du produit :", error);
+                    });
+          });
+
+        });
+
+        // Pour création
+        document.getElementById("btn-new-product").addEventListener("click", function () {
+            form.reset();
+            form.querySelector('[name="id"]').disabled=true;
+        });
+      });
+    </script>
+  </div>
